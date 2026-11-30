@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>«Valse mélancolique» — про кого це?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5eafc; --card:#ffffff; --soft:#f0ddfa; --pri:#a43be0; --pri-2:#8526c7; --pri-ink:#ffffff;
+  --ink:#2a2233; --muted:#6a5878; --line:#c88df0; --deco:#ead5f8;
+  --ok:#23925a; --ok-bg:#e3f6ea; --bad:#cf3a55; --bad-bg:#fde6ea; --star:#f5b417;
+  box-sizing:border-box; color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#180c23; --card:#241431; --soft:#311c45; --pri:#b257ef; --pri-2:#d49cff; --pri-ink:#ffffff;
+    --ink:#f3eafa; --muted:#c4b0d6; --line:#6f3c99; --deco:#24122f;
+    --ok:#6fdc9c; --ok-bg:#163423; --bad:#ff8ea2; --bad-bg:#3e1622; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#180c23; --card:#241431; --soft:#311c45; --pri:#b257ef; --pri-2:#d49cff; --pri-ink:#ffffff;
+  --ink:#f3eafa; --muted:#c4b0d6; --line:#6f3c99; --deco:#24122f;
+  --ok:#6fdc9c; --ok-bg:#163423; --bad:#ff8ea2; --bad-bg:#3e1622; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;min-height:100%;overflow-x:hidden}
+.deco{position:fixed;inset:0;z-index:0;pointer-events:none}
+.deco path{fill:none;stroke:var(--deco);stroke-width:70;stroke-linecap:round}
+.wrap{position:relative;z-index:1;max-width:980px;margin:0 auto;padding:20px 16px 40px}
+
+/* header pill like in the handout */
+.title-pill{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:6px auto 6px;background:var(--pri);color:#fff;border-radius:16px;padding:10px 26px 10px 12px;box-shadow:0 6px 18px rgba(130,40,190,.25)}
+.chev{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.chev svg{width:20px;height:20px}
+.title-pill h1{margin:0;font-size:clamp(1.25rem,3.6vw,1.9rem);font-weight:700;letter-spacing:.01em}
+.sub{text-align:center;color:var(--muted);margin:0 0 18px;font-size:.98rem}
+
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:8px;background:var(--pri);color:#fff;border-radius:10px;padding:6px 14px;font-weight:700;font-size:.95rem}
+.stars{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:5px 12px;min-height:40px}
+.stars .count{font-weight:800;margin-right:4px;font-variant-numeric:tabular-nums}
+.stars .row{display:flex;flex-wrap:wrap;gap:2px;max-width:min(62vw,420px)}
+.st{width:20px;height:20px;display:inline-block}
+.st svg{width:100%;height:100%;display:block}
+.st.pop{animation:pop .55s cubic-bezier(.2,1.6,.4,1)}
+.st.fall{animation:fall .6s ease-in forwards}
+.stars .empty{color:var(--muted);font-size:.88rem}
+@keyframes pop{0%{transform:scale(0) rotate(-90deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes fall{0%{transform:none;opacity:1}100%{transform:translateY(24px) rotate(60deg) scale(.4);opacity:0}}
+
+/* quote card */
+.quote{position:relative;background:var(--soft);border-radius:22px;padding:18px 20px 18px 66px;margin-bottom:14px;min-height:96px}
+.quote .qmark{position:absolute;left:18px;top:18px;width:34px;height:30px}
+.quote p{margin:0;font-style:italic;font-size:clamp(1.02rem,2.3vw,1.2rem);line-height:1.55;max-width:70ch}
+.quote .ask{display:block;margin-top:10px;font-style:normal;font-weight:600;color:var(--pri-2);font-size:.95rem}
+
+/* stage */
+.stage{position:relative;width:100%;aspect-ratio:5/3;border-radius:24px;overflow:hidden;background:linear-gradient(160deg,#22092f 0%,#4a1470 55%,#9b31d8 100%);box-shadow:0 10px 30px rgba(80,20,120,.25)}
+.puzzle{position:absolute;inset:0;width:100%;height:100%}
+.piece{opacity:0;transition:opacity 1s ease}
+.piece.on{opacity:1}
+.outline{fill:none;stroke:rgba(255,255,255,.22);stroke-width:2;stroke-dasharray:6 6}
+.outline.on{stroke:rgba(255,255,255,.10);stroke-dasharray:none;stroke-width:1.2}
+.outline.flash{animation:flash 1.1s ease}
+@keyframes flash{0%{stroke:#fff;stroke-width:6;stroke-dasharray:none}100%{stroke:rgba(255,255,255,.1);stroke-width:1.2}}
+.heroes{position:absolute;left:0;right:0;bottom:0;height:84%;display:flex;justify-content:space-around;align-items:flex-end;padding:0 2% 12px;transition:opacity 1.2s ease, transform 1.2s ease}
+.heroes.gone{opacity:0;transform:translateY(20px);pointer-events:none}
+.hero{all:unset;cursor:pointer;height:100%;width:31%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;-webkit-tap-highlight-color:transparent}
+.hero svg.fig{height:calc(100% - 46px);width:100%;max-width:100%;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35));transition:transform .25s ease, filter .25s ease, opacity .3s}
+.hero:hover svg.fig{transform:translateY(-6px)}
+.hero .name{background:#fff;color:#7a1fbf;font-weight:800;border-radius:12px;padding:6px 16px;font-size:clamp(.85rem,2.2vw,1.05rem);box-shadow:0 4px 12px rgba(0,0,0,.25);transition:background .2s,color .2s;white-space:nowrap}
+.hero:hover .name{background:var(--pri);color:#fff}
+.hero:focus-visible .name{outline:3px solid #ffd54a;outline-offset:3px}
+.hero.wrong svg.fig{opacity:.45;filter:grayscale(.8)}
+.hero.wrong .name{background:#ddd;color:#888;text-decoration:line-through}
+.hero.wrong{cursor:not-allowed}
+.hero.shake svg.fig{animation:shake .45s}
+.hero.right svg.fig{filter:drop-shadow(0 0 18px #ffe28a) drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.hero.right .name{background:#ffd54a;color:#4a1270}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-9px) rotate(-2deg)}40%{transform:translateX(8px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.final{position:absolute;inset:0;width:100%;height:100%;opacity:0;background:linear-gradient(180deg,#f1e3fa 0 50%,#7a5468 50% 100%);transition:opacity 1.6s ease;pointer-events:none}
+.final.show{opacity:1}
+
+/* feedback */
+.panel{margin-top:14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 18px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:inherit;font-weight:700;border:none;border-radius:12px;padding:10px 18px;cursor:pointer;font-size:.98rem}
+.btn.primary{background:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri-2)}
+.btn.ghost{background:var(--soft);color:var(--pri-2);border:1.5px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--pri-2);outline-offset:2px}
+.btn[hidden]{display:none}
+.hint{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);border-left:4px solid var(--pri)}
+.hint[hidden]{display:none}
+.msg{margin:10px 0 0;padding:10px 14px;border-radius:12px}
+.msg:empty{display:none}
+.msg.ok{background:var(--ok-bg);color:var(--ink);border-left:4px solid var(--ok)}
+.msg.bad{background:var(--bad-bg);color:var(--ink);border-left:4px solid var(--bad)}
+.msg b{display:block;margin-bottom:2px}
+.msg.ok b{color:var(--ok)} .msg.bad b{color:var(--bad)}
+.lead{margin:0;color:var(--muted);font-size:.95rem}
+
+.result{text-align:center}
+.result h2{margin:4px 0 6px;font-size:1.4rem}
+.result p{margin:6px auto;max-width:60ch}
+.result .big{font-size:2rem;font-weight:800;color:var(--pri-2)}
+.result[hidden],.quote[hidden],.panel[hidden]{display:none}
+
+.stage.done{aspect-ratio:860/450}
+@media (max-width:640px){
+  .stage{aspect-ratio:10/11}
+  .stage.done{aspect-ratio:860/450}
+  .heroes{height:92%;padding:0 1% 10px}
+  .hero{width:33%}
+  .hero svg.fig{height:calc(100% - 40px)}
+  .hero .name{padding:5px 10px}
+  .wrap{padding:14px 12px 32px}
+  .title-pill{padding:8px 18px 8px 10px}
+  .chev{width:32px;height:32px}
+  .quote{padding:16px 16px 16px 52px}
+  .quote .qmark{left:12px;width:28px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<svg class="deco" viewBox="0 0 1000 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <path d="M-60 260 C120 260 140 80 300 80 S520 260 520 420 S300 600 300 760"/>
+  <path d="M1080 560 C880 560 860 760 720 760 S560 940 700 1080 S980 1180 1080 1300"/>
+</svg>
+
+<div class="wrap">
+  <div class="title-pill">
+    <span class="chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#a43be0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <h1>«Valse mélancolique»</h1>
+  </div>
+  <p class="sub">Ольга Кобилянська. Гра «Про кого це?»</p>
+
+  <div class="bar">
+    <span class="tag" id="progress">Цитата 1 з 15</span>
+    <div class="stars" aria-live="polite"><span class="st"><svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f5b417"/></svg></span><span class="count" id="starCount">0</span><span class="row" id="starRow"></span></div>
+  </div>
+
+  <section class="quote" id="quoteCard">
+    <svg class="qmark" viewBox="0 0 40 34" aria-hidden="true"><path d="M3 32V19C3 9 8 3 17 1l2 4c-5 2-7 5-7 10h6v17zM23 32V19c0-10 5-16 14-18l2 4c-5 2-7 5-7 10h6v17z" fill="#a43be0"/></svg>
+    <p id="quoteText"></p>
+    <span class="ask">Про кого ці слова? Натисни на героїню.</span>
+  </section>
+
+  <div class="stage" id="stage">
+    <svg class="puzzle" id="puzzle" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" aria-label="Пазл, що складається з кожною правильною відповіддю"></svg>
+    <div class="heroes" id="heroes"></div>
+    <div class="final" id="final"></div>
+  </div>
+
+  <section class="panel" id="panel">
+    <div class="actions">
+      <button class="btn ghost" id="hintBtn">Показати підказку</button>
+      <button class="btn primary" id="nextBtn" hidden>Наступна цитата</button>
+    </div>
+    <p class="hint" id="hint" hidden></p>
+    <div class="msg" id="msg"></div>
+  </section>
+
+  <section class="panel result" id="result" hidden>
+    <h2>Вальс дозвучав</h2>
+    <p class="big" id="resStars"></p>
+    <p id="resText"></p>
+    <div class="actions" style="justify-content:center;margin-top:12px"><button class="btn primary" id="againBtn">Грати знову</button></div>
+  </section>
+</div>
+
+<script>
+const NAMES = {hanna:'Ганнуся', marta:'Марта', sofia:'Софія'};
+const QUOTES = [
+ {h:'hanna', t:'«Вона — артистка. Неспокійна, змінчива, мов те море, але й гарна, мов море. Хто мав би ту силу прикувати її назавсіди до себе!»',
+  hint:'Порівняння з морем натякає на неспокійний, мінливий характер. Хто з подруг — нестримна й непостійна мисткиня?',
+  ex:'Так Марта говорить про Ганнусю — емоційну, вибухову художницю, «новий тип жінки», якої ніхто не може прикувати до себе.'},
+ {h:'hanna', t:'«Я — артистка і живу відповідно артистичним законам…»',
+  hint:'Ця героїня мріє продати свою картину й поїхати до Італії, до Риму.',
+  ex:'Ганнуся каже це про себе. Для неї малярство понад усе, і живе вона за власними, «артистичними» правилами.'},
+ {h:'hanna', t:'«Була гарна сама собою. Ясна, майже попеляста блондинка, з правильними рисами і дуже живими блискучими очима. Збудована була прегарно…»',
+  hint:'Зверни увагу на колір волосся. У Софії волосся темне, лискуче.',
+  ex:'Це портрет Ганнусі: попеляста блондинка з живими, блискучими очима, і зовнішність пасує до її живого характеру.'},
+ {h:'hanna', t:'«Мала двадцять і кілька років, була знімчена полька і брала своє заняття дуже поважно. Дразлива і химерна, коли малювала, була в щоденнім житті наймилішою людиною».',
+  hint:'Ключове слово — «малювала». Хто з героїнь художниця?',
+  ex:'Так оповідачка описує Ганнусю: онімечена полька, художниця, примхлива за роботою, але мила в повсякденні.'},
+ {h:'hanna', t:'«Будемо людьми, що не пішли ані в жінки, ані в матері, а розвинулися так вповні… Я живу штукою, і вона вдоволює цілковито мою душу…»',
+  hint:'«Штука» — це мистецтво. Хто з героїнь відкрито сповідує ідеї фемінізму?',
+  ex:'Це слова Ганнусі: незаміжня жінка для неї — не предмет насміху, а повноцінна особистість, а мистецтво цілком наповнює її життя.'},
+
+ {h:'marta', t:'«Ти є вродженою жінкою і матір’ю».',
+  hint:'Яка героїня бачить своє щастя в коханні та сім’ї?',
+  ex:'Це сказано про Марту — оповідачку твору. Вона єдина з подруг мріє про родину й наприкінці справді стає матір’ю.'},
+ {h:'marta', t:'«В мене стільки тепла, що можу ним інших зогріти».',
+  hint:'Ця героїня часто хоче «обійняти цілий світ».',
+  ex:'Це слова Марти: спокійної, скромної, сповненої любові й співчуття до подруг.'},
+ {h:'marta', t:'«Ти — ще неушкоджений новітнім духом тип первісної жінки, що пригадує нам Аду Каїна або інших женщин з Біблії, повних покори й любові».',
+  hint:'«Новітній дух» — це емансипація. Хто з героїнь не «новий», а традиційний тип жінки?',
+  ex:'Ці слова звернені до Марти. На відміну від Ганнусі, вона — тип «первісної» жінки, лагідної й покірної від природи.'},
+ {h:'marta', t:'«Ти — тип тих тисячок звичайних, невтомно працюючих мурашок, що гинуть без нагороди, а родяться на те, щоб любов’ю своєю удержувати лад на світі…»',
+  hint:'Мурашки — образ тихої, працьовитої доброти, що не чекає подяки.',
+  ex:'Так характеризують Марту: її доброта вроджена, вона жертвує собою без претензій на вдячність.'},
+ {h:'marta', t:'«Ага, певно, ти не приймеш із твоїм божеським серцем, що наказує ближнього любити більше, як себе самого…»',
+  hint:'«Божеське серце»: у кого з подруг найбільше співчуття до інших?',
+  ex:'Це звертання до Марти: її серце велить любити ближнього більше, ніж себе.'},
+
+ {h:'sofia', t:'«Можу все життя віддати резонаторові».',
+  hint:'Резонатор — частина музичного інструмента.',
+  ex:'Це слова Софії Дорошенко. Після зради коханого вона цілком присвячує себе музиці.'},
+ {h:'sofia', t:'«Була дуже мила в обходженні, легка, ледве замітна собою, але мовчалива і дуже поважна. Усміх на її устах, що появлявся лиш рідко, був немов навіки затемнений смутком».',
+  hint:'Хто з героїнь — сумна дівчина зі складною долею?',
+  ex:'Це опис Софії: мовчазної й серйозної, чия рідкісна усмішка затьмарена смутком.'},
+ {h:'sofia', t:'«Бачила лише темне, лагідно лискуче густе волосся, уложене обережно в грубий вузол, і два рази оксамиткою обвиту голову… Профіль був у неї справді чисто класичний».',
+  hint:'Темне волосся і класичний профіль. Ганнуся, нагадаємо, блондинка.',
+  ex:'Так Марта вперше бачить Софію: темне волосся у важкому вузлі, оксамитка, обвита навколо голови, класичний профіль.'},
+ {h:'sofia', t:'«Восени мала їхати до Відня, до консерваторії і відразу вступити на третій рік».',
+  hint:'Консерваторія — навчальний заклад для музикантів.',
+  ex:'Це про Софію. Вона мріяла про Відень, але дядько одружився й відмовився її утримувати, тож мрія не здійснилася.'},
+ {h:'sofia', t:'«Я була лише до любові, — казав, — і не належала до тих, що їх береться за жінки».',
+  hint:'Цю героїню зрадив коханий і одружився з іншою.',
+  ex:'Софія переказує слова коханого, який її покинув. Після цієї зради вона вже не змогла нікого покохати.'}
+];
+
+/* ---------- seeded random ---------- */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- heroine figures (1890s fashion) ---------- */
+const SK='#f5d9c4', SKS='#d9a98c';
+function armPath(sx1,sy1,sx2,sy2,hx,hy){return `M${sx1} ${sy1} L${sx2} ${sy2} L${hx+5} ${hy-4} L${hx-4} ${hy+3} Z`;}
+function lady(o){
+  const id=o.id;
+  const L=o.handL, R=o.handR;
+  const eyesBy={
+    lively:`<ellipse cx="${93+o.look}" cy="72" rx="2.7" ry="3.3" fill="#3a2838"/><ellipse cx="${107+o.look}" cy="72" rx="2.7" ry="3.3" fill="#3a2838"/><circle cx="${94+o.look}" cy="71" r="1" fill="#fff"/><circle cx="${108+o.look}" cy="71" r="1" fill="#fff"/><path d="M88 66 Q93 62 97 65 M103 65 Q107 62 112 66" stroke="${o.brow}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+    soft:`<ellipse cx="${93+o.look}" cy="72.5" rx="2.3" ry="2.8" fill="#3a2838"/><ellipse cx="${107+o.look}" cy="72.5" rx="2.3" ry="2.8" fill="#3a2838"/><circle cx="${93.7+o.look}" cy="71.7" r=".8" fill="#fff"/><circle cx="${107.7+o.look}" cy="71.7" r=".8" fill="#fff"/><path d="M88 67 Q93 65 97 66.5 M103 66.5 Q107 65 112 67" stroke="${o.brow}" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+    sad:`<path d="M89 72.5 Q93 75.5 97 72.5 M103 72.5 Q107 75.5 111 72.5" stroke="#3a2838" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M88 66.5 Q92 64 96.5 64.5 M103.5 64.5 Q108 64 112 66.5" stroke="${o.brow}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+  };
+  const mouthBy={lively:'M94 86.5 Q100 92 106 86.5', soft:'M95 87 Q100 90 105 87', sad:'M95.5 88.5 Q100 86.8 104.5 88.5'};
+  return `<svg class="fig" viewBox="0 0 200 420" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <linearGradient id="sk-${id}" x1="0" x2="1"><stop offset="0" stop-color="${o.skirt2}"/><stop offset=".45" stop-color="${o.skirt}"/><stop offset="1" stop-color="${o.skirt2}"/></linearGradient>
+ <linearGradient id="bd-${id}" x1="0" x2="1"><stop offset="0" stop-color="${o.bodice2}"/><stop offset=".5" stop-color="${o.bodice}"/><stop offset="1" stop-color="${o.bodice2}"/></linearGradient>
+</defs>
+<ellipse cx="100" cy="411" rx="72" ry="7" fill="rgba(0,0,0,.25)"/>
+${o.backHair||''}
+<ellipse cx="88" cy="407" rx="9" ry="4.5" fill="#2a1a22"/><ellipse cx="112" cy="407" rx="9" ry="4.5" fill="#2a1a22"/>
+<path d="M84 184 C72 250 54 330 36 402 Q100 414 164 402 C146 330 128 250 116 184 Z" fill="url(#sk-${id})"/>
+<path d="M92 200 C86 280 78 350 70 404 M108 200 C114 280 122 350 130 404 M100 198 L100 408" stroke="rgba(0,0,0,.13)" stroke-width="2" fill="none"/>
+<path d="M40 394 Q100 408 160 394" stroke="${o.hem}" stroke-width="5" fill="none"/>
+${o.skirtExtra||''}
+<path d="M74 120 Q100 112 126 120 L119 188 Q100 196 81 188 Z" fill="url(#bd-${id})"/>
+${o.bodiceExtra||''}
+<path d="M81 184 Q100 192 119 184 L119 192 Q100 200 81 192Z" fill="${o.belt}"/>
+<path d="${armPath(56,154,73,160,L[0],L[1])}" fill="${o.sleeve2}"/>
+<path d="${armPath(144,154,127,160,R[0],R[1])}" fill="${o.sleeve2}"/>
+<ellipse cx="66" cy="140" rx="17" ry="25" transform="rotate(12 66 140)" fill="${o.sleeve}"/>
+<ellipse cx="134" cy="140" rx="17" ry="25" transform="rotate(-12 134 140)" fill="${o.sleeve}"/>
+<path d="M58 132 Q66 126 74 134 M126 134 Q134 126 142 132" stroke="rgba(0,0,0,.12)" stroke-width="2" fill="none"/>
+${o.prop||''}
+<circle cx="${L[0]}" cy="${L[1]}" r="6.5" fill="${SK}" stroke="${SKS}" stroke-width=".8"/>
+<circle cx="${R[0]}" cy="${R[1]}" r="6.5" fill="${SK}" stroke="${SKS}" stroke-width=".8"/>
+${o.overHand||''}
+<path d="M93 90 L107 90 L108 116 L92 116Z" fill="${SK}"/>
+<path d="M89 100 Q100 105 111 100 L112 121 Q100 126 88 121Z" fill="${o.collar}"/>
+<path d="M89 106 Q100 110 111 106 M89 112 Q100 116 111 112" stroke="${o.collarLine}" stroke-width="1" fill="none"/>
+${o.neckExtra||''}
+<ellipse cx="81" cy="75" rx="3.2" ry="5.5" fill="${SK}"/><ellipse cx="119" cy="75" rx="3.2" ry="5.5" fill="${SK}"/>
+<ellipse cx="100" cy="70" rx="19" ry="23" fill="${SK}"/>
+${o.hair}
+${eyesBy[o.eyes]}
+<path d="M100 74 Q98 80 101.5 82" stroke="${SKS}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<path d="${mouthBy[o.eyes]}" stroke="#bf4f68" stroke-width="2" fill="none" stroke-linecap="round"/>
+<circle cx="90" cy="82" r="4.2" fill="#f19aa6" opacity=".4"/><circle cx="110" cy="82" r="4.2" fill="#f19aa6" opacity=".4"/>
+${o.earring||''}
+</svg>`;
+}
+
+function hannaOpts(pose){
+  const paint = pose==='paint';
+  return {
+    id:'h'+pose, look: paint?1.2:0, eyes:'lively', brow:'#a8967a',
+    skirt:'#9a5fd6', skirt2:'#7738b5', hem:'#5b2a8a', bodice:'#fdf8ff', bodice2:'#e6d6f5', sleeve:'#f6eefd', sleeve2:'#ece0f8',
+    belt:'#5b2a8a', collar:'#ffffff', collarLine:'#d8c4ec',
+    handL: paint?[78,204]:[78,204], handR: paint?[178,148]:[120,198],
+    skirtExtra:`<circle cx="120" cy="300" r="4" fill="#e85a8a" opacity=".8"/><circle cx="127" cy="306" r="2.6" fill="#3aa0d8" opacity=".8"/><circle cx="78" cy="350" r="3" fill="#f2c23a" opacity=".8"/>`,
+    neckExtra:`<path d="M92 120 L100 126 L92 132Z M108 120 L100 126 L108 132Z" fill="#d6456e"/><circle cx="100" cy="126" r="2.6" fill="#b52f57"/>`,
+    hair:`<ellipse cx="100" cy="37" rx="16" ry="11" fill="#d6cbb0"/><path d="M90 34 Q100 28 110 34" stroke="#b6a786" stroke-width="1.4" fill="none"/>
+      <path d="M78 74 C70 40 130 40 122 74 C119 56 110 50 100 52 C90 50 81 56 78 74Z" fill="#d9cfb4"/>
+      <path d="M84 56 Q92 47 100 49 Q108 47 116 56" stroke="#b9ab8b" stroke-width="1.3" fill="none"/>
+      <circle cx="91" cy="54" r="4.4" fill="#e4dbc3"/><circle cx="100" cy="52" r="4.6" fill="#e4dbc3"/><circle cx="109" cy="54" r="4.4" fill="#e4dbc3"/>
+      <path d="M79 70 q-3 8 1 14 M121 70 q3 8 -1 14" stroke="#cfc3a5" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+    prop: (paint
+      ? `<path d="M178 150 L200 124" stroke="#6b3f1f" stroke-width="3" stroke-linecap="round"/><path d="M198 126 L204 118" stroke="#c0365e" stroke-width="4" stroke-linecap="round"/>`
+      : `<path d="M118 204 L142 164" stroke="#6b3f1f" stroke-width="3" stroke-linecap="round"/><path d="M140 167 L146 157" stroke="#c0365e" stroke-width="4" stroke-linecap="round"/>`)
+      + `<g transform="rotate(-18 70 214)"><ellipse cx="70" cy="214" rx="27" ry="16" fill="#dcab6c" stroke="#a97a3f" stroke-width="1.4"/><ellipse cx="82" cy="218" rx="4" ry="3" fill="#a97a3f" opacity=".6"/>
+      <circle cx="56" cy="210" r="3.6" fill="#e2405c"/><circle cx="64" cy="203" r="3.4" fill="#f5c331"/><circle cx="74" cy="202" r="3.4" fill="#3aa0d8"/><circle cx="60" cy="220" r="3.4" fill="#ffffff"/><circle cx="70" cy="225" r="3.2" fill="#7c3fbf"/></g>`
+  };
+}
+function martaOpts(pose){
+  const hold = pose==='hold';
+  return {
+    id:'m'+pose, look: hold?-1.8:0, eyes:'soft', brow:'#5a3b24',
+    skirt:'#5b6d93', skirt2:'#45557a', hem:'#34405a', bodice:'#5d7098', bodice2:'#46577b', sleeve:'#566a92', sleeve2:'#4b5d84',
+    belt:'#2f3a55', collar:'#ffffff', collarLine:'#dde3ee',
+    handL: hold?[60,238]:[84,204], handR: hold?[104,200]:[116,204],
+    bodiceExtra:`<path d="M100 126 L100 186" stroke="#3a4868" stroke-width="1.2"/><circle cx="100" cy="140" r="1.8" fill="#e8ecf5"/><circle cx="100" cy="154" r="1.8" fill="#e8ecf5"/><circle cx="100" cy="168" r="1.8" fill="#e8ecf5"/>`,
+    hair:`<path d="M79 72 C76 44 124 44 121 72 C117 57 108 52 100 53 C92 52 83 57 79 72Z" fill="#6e4a2c"/>
+      <path d="M100 47 L100 54" stroke="#4a3018" stroke-width="1.2"/>
+      ${[[81,58],[84,50],[89,44],[95,41],[101,40],[107,41],[112,44],[116,50],[119,58]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="5.4" ry="4.2" fill="#7c5434" stroke="#553620" stroke-width="1"/>`).join('')}`,
+    prop: hold ? '' : `<rect x="84" y="186" width="32" height="9" rx="1.5" fill="#8a3044"/><rect x="82" y="195" width="36" height="9" rx="1.5" fill="#2f6e5a"/><rect x="85" y="204" width="31" height="9" rx="1.5" fill="#c99a3c"/><path d="M88 190 L112 190 M86 199 L114 199 M89 208 L112 208" stroke="rgba(255,255,255,.5)" stroke-width="1"/>`
+  };
+}
+function sofiaOpts(){
+  return {
+    id:'s', look:0, eyes:'sad', brow:'#20141a',
+    skirt:'#4a2a52', skirt2:'#2f1735', hem:'#1e0e22', bodice:'#55305e', bodice2:'#3a1f41', sleeve:'#4c2b55', sleeve2:'#40234a',
+    belt:'#1e0e22', collar:'#3f2247', collarLine:'#6a4372',
+    handL:[84,206], handR:[116,206],
+    neckExtra:`<circle cx="100" cy="124" r="3.4" fill="#e9c46a" stroke="#a9832c" stroke-width=".8"/>`,
+    backHair:`<ellipse cx="100" cy="96" rx="27" ry="14" fill="#22161b"/><path d="M80 80 Q76 96 86 100 M120 80 Q124 96 114 100" stroke="#22161b" stroke-width="8" fill="none" stroke-linecap="round"/>`,
+    hair:`<path d="M79 76 C74 40 126 40 121 76 C118 58 107 50 100 49 C93 50 82 58 79 76Z" fill="#2b1c22"/>
+      <path d="M100 44 L100 50" stroke="#120a0e" stroke-width="1.2"/>
+      <path d="M86 54 Q92 47 99 47" stroke="rgba(255,255,255,.22)" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M80 62 Q100 44 120 62" stroke="#5a1857" stroke-width="2.8" fill="none"/><path d="M81 68 Q100 50 119 68" stroke="#5a1857" stroke-width="2.8" fill="none"/>
+      <path d="M86 57 Q100 46 114 57 M87 63 Q100 52 113 63" stroke="rgba(255,255,255,.28)" stroke-width=".8" fill="none"/>`,
+    prop:`<g transform="rotate(-4 100 198)"><rect x="80" y="176" width="40" height="44" rx="2" fill="#fbf7ee" stroke="#cbbfa6"/><path d="M84 186h32M84 189h32M84 192h32M84 195h32M84 198h32M84 206h32M84 209h32M84 212h32M84 215h32" stroke="#a59a86" stroke-width=".6"/><circle cx="90" cy="194" r="1.7" fill="#333"/><circle cx="98" cy="190" r="1.7" fill="#333"/><circle cx="106" cy="196" r="1.7" fill="#333"/><circle cx="94" cy="211" r="1.7" fill="#333"/><circle cx="104" cy="208" r="1.7" fill="#333"/><path d="M91.5 194v-7M99.5 190v-7M107.5 196v-7" stroke="#333" stroke-width=".8"/></g>`
+  };
+}
+
+/* ---------- puzzle art: music rising from the keys to the moon ---------- */
+function art(){
+  const r=rng(7); let s='';
+  s+=`<linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0830"/><stop offset=".55" stop-color="#4a1577"/><stop offset="1" stop-color="#a134de"/></linearGradient>
+  <radialGradient id="glowG"><stop offset="0" stop-color="#fff4fb" stop-opacity=".9"/><stop offset=".45" stop-color="#e6b8ff" stop-opacity=".35"/><stop offset="1" stop-color="#e6b8ff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="ribG" x1="0" x2="1"><stop offset="0" stop-color="#ffd1f0" stop-opacity=".0"/><stop offset=".3" stop-color="#ffc6ee" stop-opacity=".85"/><stop offset="1" stop-color="#c79bff" stop-opacity=".2"/></linearGradient>`;
+  let g=`<rect width="1000" height="600" fill="url(#skyG)"/>`;
+  for(let i=0;i<70;i++){g+=`<circle cx="${(r()*1000).toFixed(0)}" cy="${(r()*380).toFixed(0)}" r="${(r()*1.8+.4).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.25).toFixed(2)}"/>`}
+  g+=`<circle cx="820" cy="118" r="150" fill="url(#glowG)"/><circle cx="820" cy="118" r="62" fill="#fbeefe"/><circle cx="846" cy="100" r="60" fill="#e9c9fa" opacity=".35"/>`;
+  // waltz ribbon
+  g+=`<path d="M-20 360 C150 230 260 420 420 300 S700 170 820 150" stroke="url(#ribG)" stroke-width="26" fill="none" stroke-linecap="round"/>`;
+  // wavy staff
+  const wave=x=>300+55*Math.sin(x/150+.6)-x*.06;
+  for(let k=0;k<5;k++){let d='';for(let x=0;x<=1000;x+=20){d+=(x?'L':'M')+x+' '+(wave(x)+k*13-26).toFixed(1)+' '}g+=`<path d="${d}" stroke="rgba(255,255,255,.55)" stroke-width="2" fill="none"/>`}
+  // time signature 3/4 — the waltz
+  g+=`<text x="40" y="${(wave(55)-2).toFixed(0)}" font-family="Georgia,serif" font-weight="700" font-size="34" fill="#fff">3</text><text x="40" y="${(wave(55)+25).toFixed(0)}" font-family="Georgia,serif" font-weight="700" font-size="34" fill="#fff">4</text>`;
+  const note=(x,y,sc,op,flag)=>`<g transform="translate(${x} ${y}) scale(${sc})" opacity="${op}"><ellipse cx="0" cy="0" rx="9" ry="6.5" transform="rotate(-22)" fill="#fff"/><path d="M8 -2 L8 -46" stroke="#fff" stroke-width="2.6"/>${flag?'<path d="M8 -46 C18 -38 24 -30 16 -18" stroke="#fff" stroke-width="2.6" fill="none"/>':''}</g>`;
+  [[130,1],[210,3],[290,0],[370,2],[450,4],[530,1],[610,3]].forEach(([x,l],i)=>{g+=note(x,wave(x)+l*13-26,1,1,i%2)});
+  // notes rising to the moon and turning into birds
+  [[640,250,1.1,.95],[690,215,1.25,.9],[730,185,1.05,.85],[760,150,.9,.8]].forEach(p=>g+=note(p[0],p[1],p[2],p[3],1));
+  [[700,95,1],[742,62,.8],[880,48,.9],[920,210,.7],[640,120,.75]].forEach(([x,y,sc])=>g+=`<path transform="translate(${x} ${y}) scale(${sc})" d="M-16 0 Q-8 -11 0 0 Q8 -11 16 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  // keyboard wave
+  for(let i=0;i<38;i++){const x=i*28-10, top=468+26*Math.sin(i/5);g+=`<rect x="${x}" y="${top.toFixed(1)}" width="26" height="170" rx="3" fill="#fbf6ff" stroke="#caa3ea"/>`}
+  for(let i=0;i<38;i++){const m=i%7;if([0,1,3,4,5].includes(m)){const x=i*28-10+18, top=468+26*Math.sin((i+.6)/5);g+=`<rect x="${x}" y="${top.toFixed(1)}" width="17" height="92" rx="2" fill="#2a0b3d"/>`}}
+  // lavender sprigs
+  const sprig=(x,y,h,rot)=>{let t=`<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M0 0 Q4 ${-h/2} 2 ${-h}" stroke="#6b8f5a" stroke-width="2.5" fill="none"/>`;for(let j=0;j<9;j++){const yy=-h+ j*h*.06;t+=`<ellipse cx="${(j%2?-4:6)}" cy="${yy.toFixed(1)}" rx="4" ry="6" fill="${j%3?'#b983e6':'#8e55c9'}"/>`}return t+'</g>'};
+  g+=sprig(930,480,190,-8)+sprig(960,470,160,6)+sprig(900,500,150,-20);
+  return `<defs>${s}<g id="art">${g}</g>`;
+}
+
+/* ---------- puzzle pieces ---------- */
+const COLS=5, ROWS=3, PW=200, PH=200;
+function edge(x0,y0,x1,y1,s){
+  const dx=x1-x0, dy=y1-y0, P=(t,n)=>[x0+dx*t-dy*n, y0+dy*t+dx*n];
+  if(!s) return [[P(0,0),P(0,0),P(1,0),P(1,0)]];
+  return [[P(0,0),P(0,0),P(.36,0),P(.36,0)],[P(.36,0),P(.26,.27*s),P(.74,.27*s),P(.64,0)],[P(.64,0),P(.64,0),P(1,0),P(1,0)]];
+}
+const rev=e=>e.slice().reverse().map(([a,b,c,d])=>[d,c,b,a]);
+function buildPuzzle(){
+  const r=rng(42), sgn=()=>r()<.5?-1:1;
+  const H=[],V=[];
+  for(let y=0;y<=ROWS;y++){H[y]=[];for(let x=0;x<COLS;x++)H[y][x]=edge(x*PW,y*PH,(x+1)*PW,y*PH,(y===0||y===ROWS)?0:sgn())}
+  for(let y=0;y<ROWS;y++){V[y]=[];for(let x=0;x<=COLS;x++)V[y][x]=edge(x*PW,y*PH,x*PW,(y+1)*PH,(x===0||x===COLS)?0:sgn())}
+  let defs='', pieces='', outlines='', i=0;
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    const segs=[...H[y][x],...V[y][x+1],...rev(H[y+1][x]),...rev(V[y][x])];
+    let d=`M${segs[0][0][0].toFixed(1)} ${segs[0][0][1].toFixed(1)}`;
+    segs.forEach(([,b,c,e])=>d+=` C${b[0].toFixed(1)} ${b[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)} ${e[0].toFixed(1)} ${e[1].toFixed(1)}`);
+    d+='Z';
+    defs+=`<clipPath id="cp${i}"><path d="${d}"/></clipPath>`;
+    pieces+=`<g class="piece" id="pc${i}" clip-path="url(#cp${i})"><use href="#art"/></g>`;
+    outlines+=`<path class="outline" id="ol${i}" d="${d}"/>`;
+    i++;
+  }
+  document.getElementById('puzzle').innerHTML = art().replace('</g>','</g>') + defs + '</defs>' + pieces + outlines;
+}
+
+/* ---------- final scene ---------- */
+function nested(o,x,y,w,mirror){
+  const h=w*2.1, inner=lady(o).replace('<svg class="fig"',`<svg x="0" y="0" width="${w}" height="${h}"`);
+  return mirror ? `<g transform="translate(${x+w} ${y}) scale(-1 1)">${inner}</g>` : `<g transform="translate(${x} ${y})">${inner}</g>`;
+}
+function boy(x,y){
+  return `<g transform="translate(${x} ${y})">
+  <ellipse cx="40" cy="170" rx="26" ry="5" fill="rgba(0,0,0,.25)"/>
+  <rect x="29" y="130" width="9" height="30" fill="#fff"/><rect x="42" y="130" width="9" height="30" fill="#fff"/>
+  <path d="M27 158 h13 v8 h-15z M40 158 h13 v8 h-13z" fill="#2a1a22"/>
+  <path d="M25 104 L55 104 L55 134 L42 134 L40 121 L38 134 L25 134Z" fill="#1f2f57"/>
+  <path d="M24 108 L18 98 L12 128 L20 130Z" fill="#f4f6fb"/><circle cx="16" cy="132" r="5" fill="${SK}"/>
+  <path d="M56 70 L70 58 L74 64 L60 78Z" fill="#f4f6fb"/>
+  <rect x="23" y="62" width="34" height="46" rx="6" fill="#f4f6fb"/>
+  <path d="M27 62 L53 62 L47 82 L40 92 L33 82Z" fill="#1f2f57"/><path d="M30 65 L50 65 M32 69 L48 69" stroke="#fff" stroke-width="1.2"/>
+  <path d="M36 88 L44 88 L40 99Z" fill="#c8333f"/>
+  <circle cx="40" cy="44" r="16" fill="${SK}"/>
+  <path d="M24 42 C22 24 58 22 56 42 C52 32 44 30 40 31 C34 30 28 33 24 42Z" fill="#6e4a2c"/>
+  <circle cx="45" cy="44" r="2" fill="#3a2838"/><circle cx="53" cy="43" r="2" fill="#3a2838"/>
+  <path d="M43 52 Q48 56 53 51" stroke="#bf4f68" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  <circle cx="38" cy="50" r="3.5" fill="#f19aa6" opacity=".45"/>
+  </g>`;
+}
+function finalScene(){
+  const r=rng(3); let notes='';
+  [[190,180],[160,140],[205,110],[245,80],[200,58],[290,120],[330,90],[120,110]].forEach(([x,y],i)=>{notes+=`<g transform="translate(${x} ${y}) rotate(${(r()*30-15).toFixed(0)})" opacity="${(.55+r()*.4).toFixed(2)}"><ellipse cx="0" cy="0" rx="6" ry="4.4" transform="rotate(-22)" fill="#8a3fd0"/><path d="M5.5 -1 L5.5 -26" stroke="#8a3fd0" stroke-width="2"/>${i%2?'<path d="M5.5 -26 C12 -21 15 -16 10 -9" stroke="#8a3fd0" stroke-width="2" fill="none"/>':''}</g>`});
+  return `<svg viewBox="0 0 860 450" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Софія грає на фортепіано, Ганнуся малює Неаполітанську затоку, Марта з сином дивиться на них" style="width:100%;height:100%">
+  <defs>
+   <linearGradient id="fsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf9e"/><stop offset=".5" stop-color="#f6a3c6"/><stop offset="1" stop-color="#c8a3f0"/></linearGradient>
+   <linearGradient id="fsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a9be0"/><stop offset="1" stop-color="#2b5ea8"/></linearGradient>
+   <linearGradient id="nightW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0b3d"/><stop offset="1" stop-color="#7a2ab8"/></linearGradient>
+   <clipPath id="canvasClip"><rect x="404" y="152" width="116" height="100"/></clipPath>
+  </defs>
+  <rect width="860" height="450" fill="#f1e3fa"/>
+  <rect y="290" width="860" height="72" fill="#e3ccf3"/><rect y="356" width="860" height="6" fill="#b88ad8"/>
+  <path d="M0 0h860v14H0z" fill="#d9b8f0"/>
+  <g><rect x="560" y="40" width="120" height="150" rx="60" fill="url(#nightW)"/><circle cx="640" cy="80" r="14" fill="#fbeefe"/><circle cx="590" cy="70" r="1.5" fill="#fff"/><circle cx="660" cy="120" r="1.2" fill="#fff"/><circle cx="600" cy="130" r="1.4" fill="#fff"/>
+   <path d="M620 40 v150 M560 115 h120" stroke="#f1e3fa" stroke-width="5"/><rect x="560" y="40" width="120" height="150" rx="60" fill="none" stroke="#c7a2e3" stroke-width="6"/>
+   <path d="M548 32 Q560 120 545 200 L575 200 Q566 110 580 32Z M692 32 Q680 120 695 200 L665 200 Q674 110 660 32Z" fill="#a43be0" opacity=".85"/></g>
+  <rect y="362" width="860" height="88" fill="#7a5468"/>
+  ${[0,1,2,3,4,5,6,7,8].map(i=>`<path d="M${i*100} 362 L${i*100-40} 450" stroke="#6a4659" stroke-width="2"/>`).join('')}
+  <ellipse cx="520" cy="405" rx="300" ry="30" fill="#a43be0" opacity=".35"/>
+  ${notes}
+  <!-- grand piano -->
+  <path d="M60 222 L232 150 L246 154 L292 232Z" fill="#2a1830"/><path d="M226 172 L232 230" stroke="#3a2442" stroke-width="3"/>
+  <path d="M40 236 C40 214 90 214 140 222 L292 232 L292 266 L40 266 Z" fill="#1d1022"/>
+  <path d="M60 230 C80 222 120 222 140 228 L290 238" stroke="rgba(255,255,255,.18)" stroke-width="2" fill="none"/>
+  <rect x="60" y="266" width="11" height="98" fill="#1d1022"/><rect x="252" y="266" width="11" height="98" fill="#1d1022"/>
+  <rect x="196" y="266" width="6" height="76" fill="#1d1022"/><rect x="188" y="340" width="22" height="6" rx="2" fill="#c9a24a"/>
+  <rect x="262" y="204" width="28" height="26" fill="#fbf7ee" stroke="#cbbfa6" transform="rotate(-8 276 217)"/>
+  <rect x="248" y="230" width="46" height="8" fill="#fbf6ff" stroke="#b9a0cc"/>
+  ${[0,1,2,3,4,5,6].map(i=>`<rect x="${251+i*6}" y="230" width="3" height="5" fill="#1d1022"/>`).join('')}
+  <!-- Sofia at the piano, profile -->
+  <rect x="300" y="312" width="66" height="10" rx="2" fill="#5a3a2a"/><rect x="306" y="322" width="6" height="42" fill="#5a3a2a"/><rect x="354" y="322" width="6" height="42" fill="#5a3a2a"/>
+  <path d="M316 296 C298 302 292 334 288 372 Q330 382 372 370 C368 332 356 302 340 296Z" fill="#4a2a52"/>
+  <path d="M296 366 Q330 374 368 364" stroke="#1e0e22" stroke-width="4" fill="none"/>
+  <path d="M313 230 C310 252 314 282 316 300 L340 300 C340 276 337 252 331 230 Z" fill="#55305e"/>
+  <path d="M316 296 Q328 302 340 296 L340 302 Q328 308 316 302Z" fill="#1e0e22"/>
+  <path d="M314 252 L322 262 L289 240 L286 233Z" fill="#40234a"/>
+  <ellipse cx="320" cy="244" rx="12" ry="17" transform="rotate(22 320 244)" fill="#4c2b55"/>
+  <circle cx="285" cy="236" r="5" fill="${SK}"/>
+  <rect x="314" y="212" width="11" height="20" fill="${SK}"/><path d="M312 220 L327 220 L328 234 L311 234Z" fill="#3f2247"/>
+  <ellipse cx="324" cy="196" rx="16" ry="17" fill="#2b1c22"/>
+  <ellipse cx="317" cy="202" rx="13" ry="15" fill="${SK}"/>
+  <path d="M306 196 Q301 202 305.5 205" stroke="${SKS}" stroke-width="1.4" fill="${SK}"/>
+  <path d="M309 199 Q312 201 315 199" stroke="#3a2838" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+  <path d="M308 210 Q311 211 313 210" stroke="#bf4f68" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M305 194 C306 180 330 176 336 192 C330 184 318 184 305 194Z" fill="#2b1c22"/>
+  <ellipse cx="338" cy="207" rx="10" ry="9" fill="#22161b"/>
+  <path d="M309 186 Q324 176 339 194 M311 190 Q325 181 338 199" stroke="#5a1857" stroke-width="2.4" fill="none"/>
+  <!-- easel with "Bay of Naples" -->
+  <path d="M412 372 L462 136 M516 372 L462 136 M462 372 L462 148" stroke="#7a5232" stroke-width="5" stroke-linecap="round"/>
+  <rect x="398" y="146" width="128" height="112" fill="#e8d6b4" stroke="#b08a52" stroke-width="2"/>
+  <g clip-path="url(#canvasClip)">
+   <rect x="404" y="152" width="116" height="100" fill="url(#fsky)"/>
+   <circle cx="420" cy="182" r="9" fill="#fff1c9"/>
+   <path d="M436 220 L470 186 L482 186 L520 214 L520 222 Z" fill="#7d5a8a"/>
+   <path d="M476 186 C470 174 482 170 476 160 C470 152 482 148 480 140" stroke="#efe3f7" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85"/>
+   <rect x="404" y="218" width="116" height="34" fill="url(#fsea)"/>
+   <path d="M410 228 h14 M440 234 h20 M470 242 h16 M418 246 h12 M492 230 h14" stroke="#cfe4ff" stroke-width="1.4"/>
+   ${[0,1,2,3,4,5].map(i=>`<rect x="${405+i*6}" y="${210+(i%3)*2}" width="5" height="${8-(i%3)*2}" fill="#fff8ee"/>`).join('')}
+   <path d="M478 236 L478 226 L486 236Z M456 244 L456 236 L462 244Z" fill="#fff"/>
+  </g>
+  <rect x="394" y="258" width="136" height="7" fill="#7a5232"/>
+  <circle cx="404" cy="256" r="3" fill="#e2405c"/><circle cx="412" cy="256" r="3" fill="#3aa0d8"/>
+  <!-- Hanna painting -->
+  ${nested(hannaOpts('paint'),535,118,124,true)}
+  <!-- Marta and her son -->
+  ${boy(688,210)}
+  ${nested(martaOpts('hold'),720,118,124,false)}
+  </svg>`;
+}
+
+/* ---------- game ---------- */
+const STAR=`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="#f5b417" stroke="#c98a00" stroke-width=".8"/></svg>`;
+const $=id=>document.getElementById(id);
+let order=[], idx=0, stars=0, mistakes=0, hints=0, answered=false, tried=new Set(), hintShown=false, pieceOrder=[], revealed=0;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function buildHeroes(){
+  const figs={hanna:lady(hannaOpts('game')), marta:lady(martaOpts('game')), sofia:lady(sofiaOpts())};
+  $('heroes').innerHTML = ['hanna','sofia','marta'].map(k=>`<button class="hero" data-h="${k}" aria-label="${NAMES[k]}">${figs[k]}<span class="name">${NAMES[k]}</span></button>`).join('');
+  document.querySelectorAll('.hero').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.h)));
+}
+
+function renderStars(change){
+  $('starCount').textContent=stars;
+  const row=$('starRow');
+  if(change==='add'){const s=document.createElement('span');s.className='st pop';s.innerHTML=STAR;row.appendChild(s);}
+  else if(change==='remove'){const live=[...row.querySelectorAll('.st:not(.fall)')];const last=live[live.length-1];if(last){last.classList.add('fall');setTimeout(()=>last.remove(),600)}}
+  else{row.innerHTML='';for(let i=0;i<stars;i++){const s=document.createElement('span');s.className='st';s.innerHTML=STAR;row.appendChild(s)}}
+}
+
+function render(){
+  const q=QUOTES[order[idx]];
+  answered=false; tried=new Set(); hintShown=false;
+  $('progress').textContent=`Цитата ${idx+1} з ${QUOTES.length}`;
+  $('quoteText').textContent=q.t;
+  $('hint').hidden=true; $('hint').textContent='';
+  $('hintBtn').hidden=false; $('hintBtn').textContent='Показати підказку';
+  $('nextBtn').hidden=true;
+  $('msg').className='msg'; $('msg').innerHTML='';
+  document.querySelectorAll('.hero').forEach(b=>{b.classList.remove('wrong','right','shake');b.disabled=false;b.removeAttribute('aria-disabled')});
+}
+
+function choose(h){
+  if(answered||tried.has(h)) return;
+  const q=QUOTES[order[idx]];
+  const btn=document.querySelector(`.hero[data-h="${h}"]`);
+  if(h===q.h){
+    answered=true; stars++; renderStars('add');
+    btn.classList.add('right');
+    $('msg').className='msg ok';
+    $('msg').innerHTML=`<b>Правильно! Це ${NAMES[h]}. +1 зірка</b>${q.ex}`;
+    $('hintBtn').hidden=true;
+    revealPiece();
+    $('nextBtn').hidden=false;
+    $('nextBtn').textContent = idx===QUOTES.length-1 ? 'Завершити гру' : 'Наступна цитата';
+    $('nextBtn').focus({preventScroll:true});
+  } else {
+    tried.add(h); mistakes++;
+    const lost = stars>0; if(lost){stars--; renderStars('remove')}
+    btn.classList.add('wrong','shake'); btn.setAttribute('aria-disabled','true');
+    setTimeout(()=>btn.classList.remove('shake'),460);
+    $('msg').className='msg bad';
+    $('msg').innerHTML=`<b>Ні, це не ${NAMES[h]}.${lost?' Одна зірка зникає.':''}</b>Спробуй обрати іншу героїню${hintShown?'':' або скористайся підказкою'}.`;
+  }
+}
+
+function revealPiece(){
+  if(revealed>=pieceOrder.length) return;
+  const i=pieceOrder[revealed++];
+  $('pc'+i).classList.add('on');
+  const ol=$('ol'+i); ol.classList.add('on','flash');
+  setTimeout(()=>ol.classList.remove('flash'),1100);
+}
+
+function showHint(){
+  if(hintShown) return;
+  hintShown=true; hints++;
+  $('hint').textContent='Підказка: '+QUOTES[order[idx]].hint;
+  $('hint').hidden=false;
+  $('hintBtn').hidden=true;
+}
+
+function next(){
+  idx++;
+  if(idx>=QUOTES.length){finish();return}
+  render();
+}
+
+function finish(){
+  $('quoteCard').hidden=true; $('panel').hidden=true;
+  $('heroes').classList.add('gone');
+  setTimeout(()=>$('stage').classList.add('done'),1250);
+  setTimeout(()=>{$('final').innerHTML=finalScene();requestAnimationFrame(()=>$('final').classList.add('show'))},1300);
+  const n=QUOTES.length;
+  $('resStars').textContent=`★ ${stars} з ${n}`;
+  let verdict = stars===n ? 'Бездоганно! Ти впізнаєш кожну героїню з пів слова.' :
+                stars>=11 ? 'Чудовий результат: характери героїнь ти знаєш добре.' :
+                stars>=6 ? 'Непогано! Перечитай характеристики героїнь і спробуй ще раз.' :
+                'Варто ще раз повторити образи Ганнусі, Марти й Софії.';
+  $('resText').textContent=`${verdict} Помилок: ${mistakes}. Підказок використано: ${hints}.`;
+  $('result').hidden=false;
+  setTimeout(()=>$('stage').scrollIntoView({behavior:'smooth',block:'center'}),200);
+}
+
+function start(){
+  order=shuffle([...QUOTES.keys()]);
+  pieceOrder=shuffle([...Array(COLS*ROWS).keys()]);
+  idx=0; stars=0; mistakes=0; hints=0; revealed=0;
+  buildPuzzle(); renderStars();
+  $('final').classList.remove('show'); $('final').innerHTML='';
+  $('heroes').classList.remove('gone'); $('stage').classList.remove('done');
+  $('quoteCard').hidden=false; $('panel').hidden=false; $('result').hidden=true;
+  render();
+}
+
+$('hintBtn').addEventListener('click',showHint);
+$('nextBtn').addEventListener('click',next);
+$('againBtn').addEventListener('click',()=>{start();window.scrollTo({top:0,behavior:'smooth'})});
+buildHeroes();
+start();
+</script>
+</body>
+</html>
